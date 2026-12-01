@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "Repair API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "requestId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 GET ดูรายการแจ้งซ่อมทั้งหมด",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('data เป็น Array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 POST แจ้งซ่อมใหม่",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"computerId\": \"LAB2-PC05\",\n  \"roomId\": \"LAB2\",\n  \"reporterId\": \"tch001\",\n  \"symptom\": \"จอฟ้าแล้วรีสตาร์ทเอง\"\n}"
+        },
+        "url": "{{baseUrl}}/repair-requests"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+              "const body = pm.response.json();",
+              "pm.test('มี requestId และสถานะเริ่มต้นถูกต้อง', () => {",
+              "  pm.expect(body.data).to.have.property('requestId');",
+              "  pm.expect(body.data.status).to.eql('รอดำเนินการ');",
+              "});",
+              "pm.collectionVariables.set('requestId', body.data.requestId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 GET ดูคำขอที่เพิ่งสร้าง",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('ตอบภายใน 500 ms', () => pm.expect(pm.response.responseTime).to.be.below(500));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 PUT อัปเดตสถานะเป็นรออะไหล่",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"รออะไหล่\",\n  \"resultNote\": \"ต้องเปลี่ยน RAM\"\n}"
+        },
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('สถานะถูกเปลี่ยนแล้ว', () => pm.expect(pm.response.json().data.status).to.eql('รออะไหล่'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 POST ข้อมูลไม่ครบ (ต้องได้ 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"computerId\": \"LAB2-PC05\"\n}"
+        },
+        "url": "{{baseUrl}}/repair-requests"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 GET รหัสที่ไม่มีอยู่ (ต้องได้ 404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests/99999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 DELETE ยกเลิกคำขอ (ต้องได้ 204)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 GET คำขอที่ลบแล้ว (ต้องได้ 404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

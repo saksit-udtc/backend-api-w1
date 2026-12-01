@@ -1,0 +1,39 @@
+@startuml
+skinparam defaultFontName Tahoma
+class User {
+  +userId : String
+  +name : String
+  +email : String
+  -password : String
+  +role : String
+  +login()
+  +logout()
+}
+class Room {
+  +roomId : String
+  +roomName : String
+  +building : String
+}
+class Computer {
+  +computerId : String
+  +assetCode : String
+  +roomId : String
+  +getRepairHistory()
+}
+class RepairRequest {
+  +requestId : int
+  +symptom : String
+  +status : String
+  +createdAt : DateTime
+  +completedAt : DateTime
+  +resultNote : String
+  +create()
+  +cancel()
+  +accept()
+  +updateStatus()
+}
+Room "1" -- "0..*" Computer : มี >
+Computer "1" -- "0..*" RepairRequest : ถูกแจ้งซ่อม >
+User "1" -- "0..*" RepairRequest : แจ้ง (ผู้แจ้ง) >
+User "0..1" -- "0..*" RepairRequest : รับผิดชอบ (ช่าง) >
+@enduml
